@@ -140,24 +140,47 @@
             filter: drop-shadow(0 0 22px rgba(243, 216, 155, 0.7));
         }
 
-        /* Sayfa / Görünüm Geçiş Animasyonları */
-        .view-section {
-            transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .view-hidden {
-            opacity: 0;
-            transform: translateY(18px) scale(0.98);
-            pointer-events: none;
+        /* Hover Anında Işık Süpürme (Shimmer) Efekti */
+        .shimmer-sweep {
             position: absolute;
             inset: 0;
-            visibility: hidden;
+            background: linear-gradient(
+                115deg,
+                transparent 20%,
+                rgba(255, 255, 255, 0.08) 45%,
+                rgba(255, 255, 255, 0.16) 50%,
+                rgba(255, 255, 255, 0.08) 55%,
+                transparent 80%
+            );
+            transform: translateX(-120%);
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
         }
-        .view-active {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            pointer-events: auto;
-            position: relative;
-            visibility: visible;
+        .glass-card:hover .shimmer-sweep {
+            transform: translateX(120%);
+        }
+
+        /* Yumuşak Giriş Animasyonu */
+        @keyframes fadeUpIn {
+            from {
+                opacity: 0;
+                transform: translateY(22px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-enter {
+            animation: fadeUpIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .animate-enter-delay-1 {
+            opacity: 0;
+            animation: fadeUpIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+        }
+        .animate-enter-delay-2 {
+            opacity: 0;
+            animation: fadeUpIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
         }
 
         /* İnce ve Zarif Kaydırma Çubuğu */
@@ -181,13 +204,11 @@
     <!-- Ana Kapsayıcı -->
     <div class="relative z-10 min-h-screen w-full flex flex-col justify-center items-center px-4 py-8 sm:px-8 lg:px-12">
 
-        <!-- =========================================================
-             1. ANA EKRAN (INDEX GÖRÜNÜMÜ)
-        ========================================================== -->
-        <main id="home-view" class="view-section view-active w-full max-w-6xl mx-auto flex flex-col items-center">
+        <!-- ANA EKRAN -->
+        <main class="w-full max-w-6xl mx-auto flex flex-col items-center">
             
             <!-- Sade ve Zarif Üst Başlık -->
-            <header class="text-center mb-8 sm:mb-12">
+            <header class="text-center mb-8 sm:mb-12 animate-enter">
                 <div class="inline-flex items-center gap-3 text-xs sm:text-sm tracking-[0.28em] uppercase text-slate-300/80 mb-3">
                     <span class="w-8 sm:w-12 h-px bg-gradient-to-r from-transparent to-rose-300/60"></span>
                     <svg class="w-3.5 h-3.5 text-champagne" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -203,17 +224,18 @@
                     Hoş Geldin
                 </h1>
             </header>
-
-            <!-- İki Kocaman İnteraktif Kart/Buton -->
+            <!-- İki Kocaman İnteraktif Kart Bağlantısı -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 lg:gap-10 w-full">
 
-                <!-- BUTON 1: AŞKIMA MEKTUP -->
-                <button 
-                    type="button"
-                    onclick="openSection('letter')"
-                    class="glass-card card-love group relative w-full min-h-[340px] sm:min-h-[420px] lg:min-h-[490px] rounded-[2rem] p-8 sm:p-12 flex flex-col items-center justify-center text-center overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300/70"
-                    aria-label="Aşkıma Mektup sayfasını aç"
+                <!-- BAĞLANTI 1: AŞKIMA MEKTUP -->
+                <a 
+                    href="./askima/index.html"
+                    class="glass-card card-love animate-enter-delay-1 group relative w-full min-h-[340px] sm:min-h-[420px] lg:min-h-[490px] rounded-[2rem] p-8 sm:p-12 flex flex-col items-center justify-center text-center overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300/70 no-underline"
+                    aria-label="Aşkıma Mektup sayfasına git"
                 >
+                    <!-- Işık Süpürme Efekti -->
+                    <div class="shimmer-sweep"></div>
+
                     <!-- İç Yumuşak Parıltı -->
                     <div class="absolute -top-24 -left-24 w-64 h-64 bg-rose-500/20 rounded-full blur-3xl group-hover:bg-rose-400/30 transition-colors duration-700 pointer-events-none"></div>
                     <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-pink-600/20 rounded-full blur-3xl group-hover:bg-pink-400/30 transition-colors duration-700 pointer-events-none"></div>
@@ -252,7 +274,7 @@
                         Aşkıma Mektup
                     </h2>
                     <p class="text-sm sm:text-base lg:text-lg text-rose-100/75 font-light max-w-xs leading-relaxed">
-                        Kalbimden sana özel satırlar
+                        Kalbimden sana dökülen satırlar...
                     </p>
 
                     <!-- Alt Zarif İpucu -->
@@ -262,15 +284,17 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                         </svg>
                     </div>
-                </button>
+                </a>
 
-                <!-- BUTON 2: YILBAŞI -->
-                <button 
-                    type="button"
-                    onclick="openSection('newyear')"
-                    class="glass-card card-newyear group relative w-full min-h-[340px] sm:min-h-[420px] lg:min-h-[490px] rounded-[2rem] p-8 sm:p-12 flex flex-col items-center justify-center text-center overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-champagne/70"
-                    aria-label="Yılbaşı sayfasını aç"
+                <!-- BAĞLANTI 2: YILBAŞI -->
+                <a 
+                    href="./yilbasi/index.html"
+                    class="glass-card card-newyear animate-enter-delay-2 group relative w-full min-h-[340px] sm:min-h-[420px] lg:min-h-[490px] rounded-[2rem] p-8 sm:p-12 flex flex-col items-center justify-center text-center overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-champagne/70 no-underline"
+                    aria-label="Yılbaşı sayfasına git"
                 >
+                    <!-- Işık Süpürme Efekti -->
+                    <div class="shimmer-sweep"></div>
+
                     <!-- İç Yumuşak Altın ve Gece Mavisi Parıltı -->
                     <div class="absolute -top-24 -right-24 w-64 h-64 bg-amber-300/15 rounded-full blur-3xl group-hover:bg-amber-300/25 transition-colors duration-700 pointer-events-none"></div>
                     <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl group-hover:bg-blue-400/30 transition-colors duration-700 pointer-events-none"></div>
@@ -313,7 +337,7 @@
                         Yılbaşı
                     </h2>
                     <p class="text-sm sm:text-base lg:text-lg text-slate-200/75 font-light max-w-xs leading-relaxed">
-                        Yeni yılın en güzel dilekleriyle
+                        Yeni yıla dair en güzel dilekler ve sürprizler...
                     </p>
 
                     <!-- Alt Zarif İpucu -->
@@ -323,206 +347,30 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                         </svg>
                     </div>
-                </button>
+                </a>
 
             </div>
+
+            <!-- Zarif Alt Bilgi -->
+            <footer class="mt-10 sm:mt-14 text-center text-xs sm:text-sm text-slate-400/70 tracking-wide animate-enter-delay-2">
+                <span>Sevgiyle ve özenle hazırlandı</span>
+                <span class="mx-2 text-rose-300/70">•</span>
+                <span class="text-champagne/75">Senin İçin</span>
+            </footer>
         </main>
-
-        <!-- =========================================================
-             2. AŞKIMA MEKTUP GÖRÜNÜMÜ (Etkileşimli & Düzenlenebilir)
-        ========================================================== -->
-        <section id="letter-view" class="view-section view-hidden w-full max-w-3xl mx-auto">
-            <!-- Sol Üst Ana Sayfaya Dön Butonu -->
-            <div class="flex items-center justify-between mb-6">
-                <button 
-                    type="button"
-                    onclick="goHome()"
-                    class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-sm text-rose-100 transition-all cursor-pointer"
-                >
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-                    </svg>
-                    <span>Ana Sayfaya Dön</span>
-                </button>
-
-                <button 
-                    type="button"
-                    id="edit-letter-btn"
-                    onclick="toggleEditLetter()"
-                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-300/30 text-xs sm:text-sm text-rose-200 transition-all cursor-pointer"
-                >
-                    <span>Mektubu Düzenle</span>
-                </button>
-            </div>
-
-            <!-- Mektup Kartı -->
-            <article class="glass-card card-love rounded-[2rem] p-7 sm:p-12 md:p-14 relative overflow-hidden">
-                <div class="absolute top-0 right-0 w-56 h-56 bg-rose-500/15 rounded-full blur-3xl pointer-events-none"></div>
-                
-                <div class="text-center mb-8">
-                    <span class="inline-block text-xs uppercase tracking-[0.25em] text-rose-300/80 mb-2">Kalbimden Sana</span>
-                    <h2 class="font-serif text-3xl sm:text-4xl text-rose-50 italic">Sevgili Aşkım,</h2>
-                </div>
-
-                <!-- Düzenlenebilir Mektup İçeriği -->
-                <div 
-                    id="letter-content" 
-                    contenteditable="false"
-                    class="space-y-5 text-rose-100/90 text-base sm:text-lg leading-relaxed font-light outline-none rounded-xl transition-all"
-                >
-                    <p>
-                        Hayatıma girdiğin günden beri her sıradan gün, seninle birlikte en güzel anıya dönüştü. Gülüşün en karanlık anlarımı bile aydınlatan bir yıldız gibi.
-                    </p>
-                    <p>
-                        Seninle paylaştığım her an, ettiğimiz her sohbet ve elini tuttuğum her saniye bana dünyanın en şanslı insanı olduğumu hissettiriyor. İyi ki varsın, iyi ki benimlesin.
-                    </p>
-                    <p>
-                        Nice güzel günlere, birlikte biriktireceğimiz sonsuz anılara... Seni her şeyden çok seviyorum.
-                    </p>
-                </div>
-
-                <div class="mt-10 pt-6 border-t border-rose-200/15 flex items-center justify-between text-rose-200/80">
-                    <span class="font-serif italic text-lg">Sonsuza dek senin...</span>
-                    <svg class="w-6 h-6 text-rose-400" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                    </svg>
-                </div>
-            </article>
-        </section>
-
-        <!-- =========================================================
-             3. YILBAŞI KUTLAMA GÖRÜNÜMÜ (Kar & Konfeti Efektli)
-        ========================================================== -->
-        <section id="newyear-view" class="view-section view-hidden w-full max-w-3xl mx-auto">
-            <!-- Sol Üst Ana Sayfaya Dön Butonu -->
-            <div class="flex items-center justify-between mb-6">
-                <button 
-                    type="button"
-                    onclick="goHome()"
-                    class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-sm text-amber-100 transition-all cursor-pointer"
-                >
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-                    </svg>
-                    <span>Ana Sayfaya Dön</span>
-                </button>
-            </div>
-
-            <!-- Yılbaşı Kartı -->
-            <div class="glass-card card-newyear rounded-[2rem] p-8 sm:p-12 md:p-14 text-center relative overflow-hidden">
-                <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-72 h-72 bg-amber-300/15 rounded-full blur-3xl pointer-events-none"></div>
-
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-300/10 border border-champagne/30 text-champagne text-xs sm:text-sm tracking-[0.2em] uppercase mb-6">
-                    <span>✨ Yeni Yıl Dilekleri ✨</span>
-                </div>
-
-                <h2 class="font-serif text-4xl sm:text-6xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-champagne to-amber-200 mb-4">
-                    Mutlu Yıllar!
-                </h2>
-
-                <p class="text-slate-200/85 text-base sm:text-lg font-light max-w-xl mx-auto leading-relaxed mb-8">
-                    Yeni yılın; sağlık, huzur, neşe ve birlikte geçireceğimiz unutulmaz anlarla dolup taşmasını diliyorum. Her yeni günün bir öncekinden daha parlak olsun!
-                </p>
-
-                <!-- Konfeti / Işıltı Patlatma Butonu -->
-                <button 
-                    type="button"
-                    onclick="triggerConfettiBurst()"
-                    class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-amber-300/90 to-yellow-200/90 hover:from-amber-200 hover:to-yellow-100 text-slate-950 font-medium text-sm sm:text-base shadow-lg shadow-amber-400/20 transition-all hover:scale-105 active:scale-95 cursor-pointer"
-                >
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/>
-                    </svg>
-                    <span>Işıltı Yağdır</span>
-                </button>
-            </div>
-        </section>
 
     </div>
 
     <!-- =========================================================
-         JAVASCRIPT: Görünüm Yönetimi & Arka Plan Partikül Sistemi
+         JAVASCRIPT: Arka Plan Parlayan Yıldızlar
     ========================================================== -->
     <script>
-        /* -------------------------------------------------------
-           SAYFA / GÖRÜNÜM YÖNLENDİRME FONKSİYONLARI
-        ------------------------------------------------------- */
-        const views = {
-            home: document.getElementById('home-view'),
-            letter: document.getElementById('letter-view'),
-            newyear: document.getElementById('newyear-view')
-        };
-
-        let activeMode = 'home'; // 'home' | 'letter' | 'newyear'
-
-        function openSection(section) {
-            /*
-             * GELİŞTİRİCİ NOTU:
-             * Eğer butonların bu tek sayfa içindeki bölümler yerine harici HTML
-             * dosyalarına yönlendirmesini isterseniz, aşağıdaki satırların
-             * yorum işaretlerini (//) kaldırıp altındaki görünüm değiştirme kodunu silebilirsiniz:
-             *
-             * if (section === 'letter') {
-             *     window.location.href = 'mektup.html';
-             *     return;
-             * }
-             * if (section === 'newyear') {
-             *     window.location.href = 'yilbasi.html';
-             *     return;
-             * }
-             */
-
-            activeMode = section;
-
-            Object.keys(views).forEach(key => {
-                if (key === section) {
-                    views[key].classList.remove('view-hidden');
-                    views[key].classList.add('view-active');
-                } else {
-                    views[key].classList.remove('view-active');
-                    views[key].classList.add('view-hidden');
-                }
-            });
-
-            if (section === 'newyear') {
-                triggerConfettiBurst();
-            }
-        }
-
-        function goHome() {
-            openSection('home');
-        }
-
-        /* Mektup Düzenleme Özelliği */
-        let isEditingLetter = false;
-        function toggleEditLetter() {
-            const content = document.getElementById('letter-content');
-            const btn = document.getElementById('edit-letter-btn');
-            isEditingLetter = !isEditingLetter;
-
-            if (isEditingLetter) {
-                content.contentEditable = 'true';
-                content.classList.add('bg-white/5', 'p-4', 'ring-1', 'ring-rose-300/40');
-                content.focus();
-                btn.innerHTML = '<span>Kaydet</span>';
-            } else {
-                content.contentEditable = 'false';
-                content.classList.remove('bg-white/5', 'p-4', 'ring-1', 'ring-rose-300/40');
-                btn.innerHTML = '<span>Mektubu Düzenle</span>';
-            }
-        }
-
-        /* -------------------------------------------------------
-           ARKA PLAN CANVAS: Yıldızlar, Kar ve Yılbaşı Konfetisi
-        ------------------------------------------------------- */
         const canvas = document.getElementById('ambient-canvas');
         const ctx = canvas.getContext('2d');
         let width = 0;
         let height = 0;
 
         const stars = [];
-        const snow = [];
-        const confetti = [];
 
         function resizeCanvas() {
             width = canvas.width = window.innerWidth;
@@ -531,9 +379,8 @@
 
         function initParticles() {
             stars.length = 0;
-            snow.length = 0;
 
-            const starCount = Math.min(90, Math.floor((width * height) / 16000));
+            const starCount = Math.min(95, Math.floor((width * height) / 15000));
             for (let i = 0; i < starCount; i++) {
                 stars.push({
                     x: Math.random() * width,
@@ -545,43 +392,12 @@
                     tint: Math.random() > 0.75 ? '#F3D89B' : (Math.random() > 0.5 ? '#FFE4E6' : '#FFFFFF')
                 });
             }
-
-            const snowCount = 55;
-            for (let i = 0; i < snowCount; i++) {
-                snow.push({
-                    x: Math.random() * width,
-                    y: Math.random() * height,
-                    r: Math.random() * 2.2 + 0.8,
-                    vy: Math.random() * 0.9 + 0.4,
-                    vx: (Math.random() - 0.5) * 0.5,
-                    alpha: Math.random() * 0.6 + 0.25
-                });
-            }
-        }
-
-        function triggerConfettiBurst() {
-            const colors = ['#F3D89B', '#FEF3C7', '#F8A5C2', '#93C5FD', '#FFFFFF'];
-            for (let i = 0; i < 65; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const speed = Math.random() * 5.5 + 2;
-                confetti.push({
-                    x: width / 2,
-                    y: height / 2.2,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed - 2.5,
-                    size: Math.random() * 5 + 3,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    alpha: 1,
-                    rotation: Math.random() * Math.PI * 2,
-                    vRot: (Math.random() - 0.5) * 0.15
-                });
-            }
         }
 
         function animate() {
             ctx.clearRect(0, 0, width, height);
 
-            // 1. Nazikçe parlayan gece yıldızları (her zaman aktif)
+            // Nazikçe parlayan gece yıldızları
             for (let i = 0; i < stars.length; i++) {
                 const s = stars[i];
                 s.phase += s.speed;
@@ -591,48 +407,6 @@
                 ctx.fillStyle = s.tint;
                 ctx.globalAlpha = currentAlpha;
                 ctx.fill();
-            }
-
-            // 2. Yılbaşı görünümünde süzülen kar taneleri
-            if (activeMode === 'newyear') {
-                for (let i = 0; i < snow.length; i++) {
-                    const f = snow[i];
-                    f.y += f.vy;
-                    f.x += f.vx + Math.sin(f.y * 0.01) * 0.3;
-                    if (f.y > height) {
-                        f.y = -5;
-                        f.x = Math.random() * width;
-                    }
-                    ctx.beginPath();
-                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.globalAlpha = f.alpha;
-                    ctx.fill();
-                }
-            }
-
-            // 3. Konfeti / ışıltı patlaması partikülleri
-            for (let i = confetti.length - 1; i >= 0; i--) {
-                const c = confetti[i];
-                c.x += c.vx;
-                c.y += c.vy;
-                c.vy += 0.08; // Hafif yerçekimi
-                c.vx *= 0.99;
-                c.rotation += c.vRot;
-                c.alpha -= 0.012;
-
-                if (c.alpha <= 0) {
-                    confetti.splice(i, 1);
-                    continue;
-                }
-
-                ctx.save();
-                ctx.translate(c.x, c.y);
-                ctx.rotate(c.rotation);
-                ctx.globalAlpha = c.alpha;
-                ctx.fillStyle = c.color;
-                ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
-                ctx.restore();
             }
 
             ctx.globalAlpha = 1;
