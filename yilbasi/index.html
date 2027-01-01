@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hoş Geldin 2027, Deniz 🤍</title>
+
+  <!-- Google Fonts: Playfair Display, Plus Jakarta Sans & Caveat (Turkish latin-ext support) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            hand: ['"Caveat"', 'cursive'],
+          },
+          colors: {
+            midnight: '#070b1a',
+            deepnight: '#15122b',
+            champagne: '#f5d08a',
+            rosecrimson: '#e11d48',
+            rosepink: '#fb7185',
+            warmwhite: '#f8fafc',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================
+       BASE THEME & NON-BLOCKING EFFECT LAYERS
+    ========================================================== */
+    :root {
+      --bg-top: #070b1a;
+      --bg-mid: #0e1026;
+      --bg-bottom: #15122b;
+      --gold: #f5d08a;
+      --rose: #e11d48;
+      --rose-soft: #fb7185;
+      --glass-bg: rgba(16, 15, 36, 0.58);
+      --glass-border: rgba(245, 208, 138, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bottom) 100%);
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* Strictly pointer-events: none for ALL background & effect layers */
+    #skyCanvas,
+    #trailCanvas,
+    #lanternLayer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none !important;
+    }
+
+    #skyCanvas { z-index: 1; }
+    #lanternLayer { z-index: 35; overflow: hidden; }
+    #trailCanvas { z-index: 60; }
+
+    /* Intro Scene Overlay */
+    #introScene {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: radial-gradient(circle at 50% 35%, rgba(28, 18, 48, 0.78) 0%, rgba(7, 11, 26, 0.95) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: opacity 0.95s ease, visibility 0.95s ease;
+    }
+
+    #introScene.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #rewindBtn {
+      position: relative;
+      z-index: 10000;
+      cursor: pointer;
+    }
+
+    /* Rotating Golden Halo around Intro Clock */
+    .clock-ring-wrap {
+      position: relative;
+      width: 228px;
+      height: 228px;
+      margin: 0 auto 1.35rem auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clock-ring-spinner {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      padding: 3px;
+      background: conic-gradient(
+        from 0deg,
+        rgba(245, 208, 138, 0.98) 0deg,
+        rgba(251, 113, 133, 0.78) 95deg,
+        rgba(245, 208, 138, 0.08) 185deg,
+        rgba(245, 208, 138, 0.85) 285deg,
+        rgba(245, 208, 138, 0.98) 360deg
+      );
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+      animation: spinRing 9s linear infinite;
+      pointer-events: none;
+    }
+
+    .clock-ring-spinner.fast-reverse {
+      animation: spinRingReverse 1.1s linear infinite;
+    }
+
+    @keyframes spinRing {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinRingReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .clock-ring-inner {
+      position: relative;
+      z-index: 2;
+      width: 206px;
+      height: 206px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 30%, rgba(25, 20, 50, 0.9) 0%, rgba(7, 11, 26, 0.96) 100%);
+      border: 1px solid rgba(245, 208, 138, 0.24);
+      box-shadow: inset 0 0 28px rgba(245, 208, 138, 0.14), 0 0 40px rgba(225, 29, 72, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+    }
+
+    /* Glassmorphism Card */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Shimmering Champagne Gold Button */
+    .btn-gold {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #fbe4b2 0%, #f5d08a 45%, #dfa249 100%);
+      color: #140b18;
+      box-shadow: 0 0 28px rgba(245, 208, 138, 0.38), 0 10px 24px rgba(0, 0, 0, 0.38);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, filter 0.24s ease;
+    }
+    .btn-gold::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: skewX(-22deg);
+      animation: btnShimmer 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes btnShimmer {
+      0% { left: -120%; }
+      45%, 100% { left: 160%; }
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 42px rgba(245, 208, 138, 0.62), 0 14px 28px rgba(0, 0, 0, 0.45);
+      filter: brightness(1.05);
+    }
+    .btn-gold:active { transform: scale(0.97); }
+    .btn-gold:disabled { opacity: 0.78; cursor: default; transform: none; }
+
+    /* Clock Typography & States */
+    .clock-glow {
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 20px rgba(245, 208, 138, 0.55), 0 0 42px rgba(251, 113, 133, 0.28);
+      transition: transform 0.35s ease, color 0.35s ease, text-shadow 0.35s ease;
+    }
+    .clock-rewinding {
+      color: #fb7185;
+      text-shadow: 0 0 24px rgba(251, 113, 133, 0.9), 0 0 48px rgba(245, 208, 138, 0.45);
+    }
+    .clock-celebrate {
+      color: #f5d08a;
+      transform: scale(1.08);
+      text-shadow: 0 0 32px rgba(245, 208, 138, 0.98), 0 0 64px rgba(225, 29, 72, 0.65);
+    }
+
+    /* Floating Top-Right Control Bar */
+    #floatingControls {
+      position: fixed;
+      top: 0.9rem;
+      right: 0.9rem;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.38rem;
+      border-radius: 9999px;
+      background: rgba(11, 13, 30, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(245, 208, 138, 0.28);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.48rem 0.78rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(245, 208, 138, 0.18);
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    }
+    .ctrl-btn:hover {
+      background: rgba(245, 208, 138, 0.16);
+      border-color: rgba(245, 208, 138, 0.5);
+      transform: translateY(-1px);
+    }
+    .ctrl-btn:active { transform: scale(0.95); }
+
+    /* Equalizer Bars */
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      width: 14px;
+    }
+    .eq-bar {
+      width: 2.5px;
+      border-radius: 2px;
+      background: #f5d08a;
+      height: 4px;
+      transition: height 0.2s ease;
+    }
+    .eq-bars.playing .eq-bar:nth-child(1) { animation: eqBounce 0.7s ease-in-out infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(2) { animation: eqBounce 0.55s ease-in-out 0.15s infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(3) { animation: eqBounce 0.8s ease-in-out 0.3s infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(4) { animation: eqBounce 0.6s ease-in-out 0.1s infinite alternate; }
+
+    @keyframes eqBounce {
+      0% { height: 3px; }
+      100% { height: 12px; }
+    }
+
+    /* Smooth Scroll Reveal */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero Cinematic Frame */
+    .hero-frame {
+      position: relative;
+      border-radius: 1.85rem;
+      padding: 5px;
+      background: linear-gradient(135deg, rgba(245, 208, 138, 0.92) 0%, rgba(225, 29, 72, 0.55) 50%, rgba(245, 208, 138, 0.92) 100%);
+      box-shadow: 0 0 48px rgba(245, 208, 138, 0.22), 0 0 36px rgba(225, 29, 72, 0.18), 0 26px 56px rgba(0, 0, 0, 0.62);
+    }
+
+    /* Fairy Lights Twinkle */
+    @keyframes bulbTwinkle {
+      0%, 100% { opacity: 0.58; filter: drop-shadow(0 0 4px #fde68a); }
+      50% { opacity: 1; filter: drop-shadow(0 0 12px #f5d08a); }
+    }
+    .fairy-bulb {
+      animation: bulbTwinkle 2.4s ease-in-out infinite;
+    }
+
+    @keyframes starPulse {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.28); }
+    }
+    .star-pulse {
+      animation: starPulse 2.6s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    /* =========================================================
+       POLAROID GALLERY CARDS & PLACEHOLDER OVERLAY
+    ========================================================== */
+    .polaroid-card {
+      background: linear-gradient(180deg, #fffdf9 0%, #f6efe3 100%);
+      color: #1f172a;
+      border-radius: 0.85rem;
+      padding: 0.72rem 0.72rem 1.2rem 0.72rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 2px 12px rgba(245, 208, 138, 0.15);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease;
+      position: relative;
+    }
+    .polaroid-card:hover {
+      transform: translateY(-7px) rotate(0deg) scale(1.025) !important;
+      box-shadow: 0 26px 52px rgba(0, 0, 0, 0.62), 0 0 30px rgba(245, 208, 138, 0.28);
+      z-index: 10;
+    }
+    .polaroid-pin {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 22px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #f5d08a 0%, #b88334 100%);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+      z-index: 5;
+      pointer-events: none;
+    }
+    .polaroid-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border-radius: 0.45rem;
+      background: radial-gradient(circle at 50% 40%, #1c1738 0%, #0b0d1f 100%);
+      cursor: pointer;
+    }
+    .polaroid-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Elegant Romantic Placeholder when local file is missing */
+    .img-placeholder-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      text-align: center;
+      background: radial-gradient(circle at 50% 30%, rgba(35, 22, 58, 0.92) 0%, rgba(7, 11, 26, 0.96) 100%);
+      border: 1px dashed rgba(245, 208, 138, 0.4);
+      z-index: 3;
+    }
+    .img-placeholder-overlay.active {
+      display: flex;
+    }
+
+    /* =========================================================
+       3D FLIP CARDS (6 MINUTES)
+    ========================================================== */
+    .flip-card {
+      perspective: 1100px;
+      -webkit-perspective: 1100px;
+      cursor: pointer;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 205px;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .flip-card-front {
+      background: linear-gradient(155deg, rgba(24, 20, 48, 0.78) 0%, rgba(11, 13, 30, 0.86) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(245, 208, 138, 0.25);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+      transform: rotateY(0deg) translateZ(1px);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .flip-card:hover .flip-card-front {
+      border-color: rgba(245, 208, 138, 0.58);
+      box-shadow: 0 14px 36px rgba(245, 208, 138, 0.16);
+    }
+    .flip-card-back {
+      background: linear-gradient(155deg, rgba(44, 18, 44, 0.92) 0%, rgba(14, 14, 34, 0.95) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(245, 208, 138, 0.55);
+      box-shadow: 0 0 28px rgba(225, 29, 72, 0.2), 0 14px 34px rgba(0, 0, 0, 0.48);
+      transform: rotateY(180deg) translateZ(1px);
+      -webkit-transform: rotateY(180deg) translateZ(1px);
+    }
+
+    /* =========================================================
+       WAX-SEALED VELVET ENVELOPE & PARCHMENT LETTER
+    ========================================================== */
+    .envelope-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      cursor: pointer;
+      perspective: 1000px;
+    }
+    .envelope-body {
+      position: relative;
+      background: linear-gradient(160deg, #271532 0%, #121026 100%);
+      border: 1px solid rgba(245, 208, 138, 0.4);
+      border-radius: 1.4rem;
+      overflow: hidden;
+      box-shadow: 0 26px 58px rgba(0, 0, 0, 0.58), 0 0 32px rgba(225, 29, 72, 0.14);
+      transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .envelope-flap {
+      position: relative;
+      width: 100%;
+      height: 118px;
+      background: linear-gradient(180deg, #3a1a3d 0%, #20122e 100%);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      border-bottom: 1px solid rgba(245, 208, 138, 0.25);
+      transform-origin: top center;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+      z-index: 3;
+    }
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+      opacity: 0.2;
+    }
+    .wax-seal {
+      position: absolute;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 32%, #fb7185 0%, #e11d48 55%, #881337 100%);
+      border: 2px solid rgba(245, 208, 138, 0.65);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52), 0 0 24px rgba(225, 29, 72, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .envelope-wrapper.open .wax-seal {
+      transform: translateX(-50%) scale(0.35) rotate(20deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .envelope-closed-hint {
+      transition: opacity 0.35s ease, max-height 0.45s ease;
+      max-height: 115px;
+      opacity: 1;
+    }
+    .envelope-wrapper.open .envelope-closed-hint {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      padding: 0 !important;
+    }
+    .letter-content {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(22px);
+      transition: max-height 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease 0.18s, transform 0.65s ease 0.18s, padding 0.65s ease;
+      padding: 0 1.25rem;
+    }
+    .envelope-wrapper.open .letter-content {
+      max-height: 700px;
+      opacity: 1;
+      transform: translateY(0);
+      padding: 0.25rem 1.25rem 1.65rem 1.25rem;
+    }
+    .parchment-paper {
+      background: linear-gradient(180deg, #fdf8ee 0%, #f5ead4 100%);
+      color: #271f30;
+      border: 1px solid rgba(184, 131, 52, 0.4);
+      box-shadow: inset 0 0 32px rgba(184, 131, 52, 0.15), 0 12px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    /* =========================================================
+       FLOATING SKY WISH LANTERNS
+    ========================================================== */
+    @keyframes lanternFloatUp {
+      0% { transform: translate3d(0, 0, 0) scale(0.82); opacity: 0; }
+      10% { opacity: 1; }
+      50% { transform: translate3d(var(--sway-mid, 24px), -55vh, 0) scale(1); opacity: 0.98; }
+      100% { transform: translate3d(var(--sway-end, -20px), -118vh, 0) scale(0.72); opacity: 0; }
+    }
+    @keyframes lanternFlicker {
+      0%, 100% { filter: brightness(0.95); }
+      50% { filter: brightness(1.15); }
+    }
+    .sky-lantern {
+      position: absolute;
+      bottom: -90px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      animation: lanternFloatUp 11.5s ease-in forwards;
+      will-change: transform, opacity;
+    }
+    .lantern-glow {
+      width: 48px;
+      height: 60px;
+      border-radius: 46% 46% 32% 32% / 58% 58% 36% 36%;
+      background: radial-gradient(circle at 50% 65%, #fffbeb 0%, #fde68a 35%, #f59e0b 75%, #b45309 100%);
+      box-shadow: 0 0 28px rgba(253, 224, 140, 0.88), 0 0 60px rgba(245, 158, 11, 0.45);
+      position: relative;
+      animation: lanternFlicker 1.4s ease-in-out infinite;
+    }
+    .lantern-glow::after {
+      content: '';
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      filter: blur(2px);
+    }
+    .lantern-label {
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(7, 11, 26, 0.76);
+      border: 1px solid rgba(245, 208, 138, 0.45);
+      color: #fdf6e3;
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      white-space: nowrap;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Lightbox */
+    #lightboxModal {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-rosecrimson/30 selection:text-warmwhite">
+
+  <!-- Background Canvas: Stars, Snow, Velvet Rose Petals & Roses, Fireworks (pointer-events: none) -->
+  <canvas id="skyCanvas" aria-hidden="true"></canvas>
+
+  <!-- Wish Lanterns Layer (pointer-events: none) -->
+  <div id="lanternLayer" aria-hidden="true"></div>
+
+  <!-- Magic Touch / Cursor Stardust Trail Canvas (pointer-events: none) -->
+  <canvas id="trailCanvas" aria-hidden="true"></canvas>
+
+  <!-- =========================================================
+       FLOATING TOP-RIGHT CONTROL BAR
+  ========================================================== -->
+  <div id="floatingControls" class="hidden" aria-label="Efekt ve ses kontrolleri">
+    <button id="soundToggleBtn" type="button" class="ctrl-btn" title="Müziği ve Sesleri Aç/Kapa">
+      <span id="eqBars" class="eq-bars" aria-hidden="true">
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+      </span>
+      <span id="soundLabel" class="hidden sm:inline">Ses</span>
+    </button>
+    <button id="roseRainBtn" type="button" class="ctrl-btn" title="Gül Yağmuru Başlat">
+      <span>🌹</span>
+      <span class="hidden sm:inline">Gül Yağdır</span>
+    </button>
+    <button id="topFireworkBtn" type="button" class="ctrl-btn" title="Havai Fişek Patlat">
+      <span>🎆</span>
+      <span class="hidden sm:inline">Havai Fişek</span>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       SCENE 1: OPENING OVERLAY ("Zamanı 6 Dakika Geri Al")
+  ========================================================== -->
+  <section id="introScene" aria-label="Yılbaşı zamanı geri sarma sürprizi">
+    <div class="glass-card w-full max-w-md rounded-3xl p-7 sm:p-9 text-center relative overflow-hidden">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-[1px] bg-gradient-to-r from-transparent via-champagne/80 to-transparent pointer-events-none"></div>
+
+      <!-- Rotating Golden Light Ring + Clock -->
+      <div class="clock-ring-wrap">
+        <div id="clockRingSpinner" class="clock-ring-spinner" aria-hidden="true"></div>
+        <div class="clock-ring-inner">
+          <span id="clockDate" class="text-[11px] tracking-[0.2em] uppercase text-champagne/90 mb-1.5">
+            1 Ocak 2027
+          </span>
+          <div id="clockDisplay" class="font-sans text-3xl sm:text-4xl font-semibold tracking-wider text-warmwhite clock-glow">
+            00:06:00
+          </div>
+          <span id="clockStatus" class="text-[11px] tracking-[0.14em] uppercase text-rosepink/90 mt-2 min-h-[1rem]">
+            6 dakika geç kaldım...
+          </span>
+        </div>
+      </div>
+
+      <!-- Heartfelt Intro Message -->
+      <p id="introMessage" class="text-sm sm:text-base leading-relaxed text-warmwhite/85 font-light mb-7">
+        2027'ye seninle girmek için 6 dakika geç kaldım... Ama zamanı senin için geri sarabilirim 🤍
+      </p>
+
+      <!-- Primary Rewind CTA Button -->
+      <button id="rewindBtn" type="button" class="btn-gold w-full py-4 px-6 rounded-2xl font-semibold text-sm sm:text-base tracking-wide flex items-center justify-center gap-2.5">
+        <span id="rewindBtnText">Zamanı 6 Dakika Geri Al ✨</span>
+      </button>
+
+      <!-- Quick Skip Link -->
+      <div class="mt-4">
+        <button id="skipIntroBtn" type="button" class="text-xs text-warmwhite/55 hover:text-champagne transition underline underline-offset-4 cursor-pointer">
+          Direkt sürprize geç →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCENE 2: MAIN SURPRISE PAGE
+  ========================================================== -->
+  <main id="mainContent" class="relative z-10 hidden opacity-0 transition-opacity duration-1000 max-w-4xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 pb-16 space-y-16 sm:space-y-20">
+
+    <!-- 1. HERO SECTION: CARTOON COUPLE ILLUSTRATION (resimler/r1.jpg) -->
+    <header class="text-center space-y-5 reveal-section">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-champagne/30 text-xs tracking-[0.2em] uppercase text-champagne">
+        <span>✨ 1 Ocak 2027 · 00:00:00 ✨</span>
+      </div>
+
+      <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-wide text-champagne drop-shadow-[0_4px_24px_rgba(245,208,138,0.35)] leading-tight">
+        Hoş Geldin 2027, Deniz 🤍
+      </h1>
+
+      <p class="text-sm sm:text-base text-warmwhite/80 font-light max-w-lg mx-auto">
+        6 dakika geç kalmış olabilirim ama zamanı senin için geri aldım.
+      </p>
+
+      <!-- Cinematic Gold & Rose Frame -->
+      <div class="max-w-xl mx-auto pt-2 relative">
+        <!-- Subtle Fairy Lights Arch over Hero -->
+        <svg viewBox="0 0 600 28" class="w-full h-7 overflow-visible pointer-events-none -mb-2 relative z-10" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M 20 6 Q 300 28 580 6" fill="none" stroke="rgba(245, 208, 138, 0.45)" stroke-width="1.3" />
+          <g class="fairy-bulb" style="animation-delay:0s"><circle cx="80" cy="12" r="3.6" fill="#fde68a" /></g>
+          <g class="fairy-bulb" style="animation-delay:0.4s"><circle cx="170" cy="16" r="3.8" fill="#fb7185" /></g>
+          <g class="fairy-bulb" style="animation-delay:0.8s"><circle cx="260" cy="18" r="4" fill="#fffbeb" /></g>
+          <g class="fairy-bulb" style="animation-delay:1.1s"><circle cx="350" cy="18" r="3.8" fill="#f5d08a" /></g>
+          <g class="fairy-bulb" style="animation-delay:0.5s"><circle cx="440" cy="15" r="3.8" fill="#fb7185" /></g>
+          <g class="fairy-bulb" style="animation-delay:1.4s"><circle cx="525" cy="11" r="3.6" fill="#fde68a" /></g>
+        </svg>
+
+        <div class="hero-frame group">
+          <div class="relative rounded-[1.5rem] overflow-hidden bg-midnight aspect-[4/3] sm:aspect-[16/10]">
+            <!-- Primary Local Path: resimler/r1.jpg -->
+            <img
+              id="heroIllustration"
+              src="resimler/r1.jpg"
+              data-base="r1"
+              alt="2027 yılbaşı gecesi karlı balkonda havai fişekler altında sarılan çizgi film çizimimiz"
+              class="w-full h-full object-cover cursor-pointer transition-transform duration-700 group-hover:scale-[1.03]"
+            />
+
+            <!-- Romantic Placeholder Overlay (Shown only if resimler/r1.* is not found) -->
+            <div id="heroPlaceholder" class="img-placeholder-overlay">
+              <span class="text-3xl mb-2">✨🤍✨</span>
+              <p class="font-hand text-2xl sm:text-3xl text-champagne mb-1">Çizimimiz Buraya Gelecek</p>
+              <p class="text-xs text-warmwhite/65 mb-4 max-w-xs">
+                <code class="text-champagne">resimler/r1.jpg</code> dosyasını klasöre ekle veya şimdi cihazından seç:
+              </p>
+              <button
+                type="button"
+                id="heroPlaceholderUploadBtn"
+                class="px-4 py-2 rounded-full bg-champagne/20 hover:bg-champagne/30 border border-champagne/55 text-xs sm:text-sm text-champagne font-medium transition cursor-pointer"
+              >
+                🖼️ Fotoğrafı Yükle / Seç
+              </button>
+            </div>
+
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-midnight/85 via-transparent to-transparent"></div>
+
+            <label
+              for="heroReplaceInput"
+              title="Görseli Değiştir"
+              class="absolute top-3 right-3 z-10 px-2.5 py-1.5 rounded-full bg-midnight/75 hover:bg-midnight/95 border border-champagne/35 text-[11px] text-champagne backdrop-blur-md cursor-pointer opacity-85 hover:opacity-100 transition flex items-center gap-1"
+            >
+              <span>🖼️</span>
+              <span class="hidden sm:inline">Değiştir</span>
+            </label>
+            <input id="heroReplaceInput" type="file" accept="image/*" class="hidden" />
+
+            <div class="pointer-events-none absolute bottom-3.5 inset-x-4 z-10 text-center">
+              <p class="font-hand text-2xl sm:text-3xl text-champagne drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+                Yeni yıla yan yana, yıldızların altında...
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. ANKARA – BAKÜ YILDIZ HARİTASI -->
+    <section class="reveal-section">
+      <div class="glass-card rounded-3xl p-5 sm:p-8 text-center space-y-4">
+        <p class="text-xs uppercase tracking-[0.22em] text-champagne/85">İki Şehir, Tek Gökyüzü</p>
+        <div class="w-full max-w-lg mx-auto">
+          <svg viewBox="0 0 420 132" class="w-full h-auto overflow-visible" role="img" aria-label="Ankara ve Bakü arası yıldız haritası">
+            <defs>
+              <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f5d08a" stop-opacity="0.95" />
+                <stop offset="50%" stop-color="#fb7185" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#f5d08a" stop-opacity="0.95" />
+              </linearGradient>
+              <filter id="glowFilter" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Constellation background stars -->
+            <circle cx="95" cy="36" r="1.4" fill="#f8fafc" opacity="0.55" />
+            <circle cx="165" cy="20" r="1.6" fill="#fb7185" opacity="0.6" />
+            <circle cx="255" cy="22" r="1.5" fill="#f5d08a" opacity="0.6" />
+            <circle cx="320" cy="40" r="1.3" fill="#f8fafc" opacity="0.5" />
+            <circle cx="210" cy="70" r="1.3" fill="#fb7185" opacity="0.45" />
+
+            <!-- Soft Glow Under-Arc -->
+            <path d="M 55 88 Q 210 6 365 88" fill="none" stroke="url(#arcGrad)" stroke-width="5" opacity="0.14" stroke-linecap="round" />
+            <!-- Dashed Starlight Arc -->
+            <path id="cityArc" d="M 55 88 Q 210 6 365 88" fill="none" stroke="url(#arcGrad)" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round" opacity="0.95" />
+
+            <!-- Ankara Star -->
+            <g transform="translate(55, 88)">
+              <circle r="13" fill="#f5d08a" opacity="0.2" class="star-pulse" />
+              <circle r="4.8" fill="#f5d08a" filter="url(#glowFilter)" />
+              <text x="0" y="27" text-anchor="middle" fill="#f8fafc" font-size="13" font-family="'Plus Jakarta Sans', sans-serif" font-weight="600" letter-spacing="0.06em">Ankara</text>
+            </g>
+
+            <!-- Bakü Star -->
+            <g transform="translate(365, 88)">
+              <circle r="13" fill="#fb7185" opacity="0.22" class="star-pulse" />
+              <circle r="4.8" fill="#f5d08a" filter="url(#glowFilter)" />
+              <text x="0" y="27" text-anchor="middle" fill="#f8fafc" font-size="13" font-family="'Plus Jakarta Sans', sans-serif" font-weight="600" letter-spacing="0.06em">Bakü</text>
+            </g>
+
+            <!-- Glowing White Heart Gliding Along the Arc -->
+            <g filter="url(#glowFilter)">
+              <path d="M 0 -5 C -3 -9, -10 -7, -10 -1 C -10 4, 0 10, 0 10 C 0 10, 10 4, 10 -1 C 10 -7, 3 -9, 0 -5 Z" fill="#ffffff" transform="scale(0.86)">
+                <animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1">
+                  <mpath href="#cityArc" />
+                </animateMotion>
+              </path>
+            </g>
+          </svg>
+        </div>
+        <p class="font-hand text-2xl sm:text-3xl text-champagne">
+          Aynı gece gökyüzüne baktığımız sürece aradaki mesafelerin hiçbir önemi yok 🤍
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. BİZİM KARELERİMİZ (POLAROID ANI GALERİSİ: resimler/r2.jpg .. r5.jpg) -->
+    <section class="space-y-6 reveal-section">
+      <div class="text-center space-y-2">
+        <p class="text-xs uppercase tracking-[0.22em] text-champagne/85">Polaroid Anı Galerisi</p>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-warmwhite">
+          Bizim Karelerimiz ✨
+        </h2>
+        <p class="text-xs sm:text-sm text-warmwhite/65 font-light">
+          Büyütmek için fotoğrafa dokun, ↻ ile döndür veya yeni bir anı ekle.
+        </p>
+      </div>
+
+      <!-- Warm Fairy Lights String -->
+      <div class="w-full h-9 overflow-visible pointer-events-none">
+        <svg viewBox="0 0 800 40" class="w-full h-8 overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M 0 8 Q 200 34 400 12 T 800 10" fill="none" stroke="rgba(245, 208, 138, 0.5)" stroke-width="1.5" />
+          <g class="fairy-bulb" style="animation-delay:0s"><circle cx="70" cy="18" r="4.2" fill="#fde68a" /></g>
+          <g class="fairy-bulb" style="animation-delay:0.4s"><circle cx="165" cy="23" r="4.4" fill="#fb7185" /></g>
+          <g class="fairy-bulb" style="animation-delay:0.8s"><circle cx="265" cy="21" r="4.2" fill="#fde68a" /></g>
+          <g class="fairy-bulb" style="animation-delay:1.2s"><circle cx="370" cy="14" r="4.6" fill="#fffbeb" /></g>
+          <g class="fairy-bulb" style="animation-delay:0.6s"><circle cx="480" cy="12" r="4.2" fill="#f5d08a" /></g>
+          <g class="fairy-bulb" style="animation-delay:1.5s"><circle cx="590" cy="20" r="4.4" fill="#fb7185" /></g>
+          <g class="fairy-bulb" style="animation-delay:0.9s"><circle cx="710" cy="16" r="4.2" fill="#fffbeb" /></g>
+        </svg>
+      </div>
+
+      <div id="polaroidGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-6 pt-2"></div>
+      <input id="polaroidFileInput" type="file" accept="image/*" class="hidden" />
+    </section>
+
+    <!-- 4. 6 DAKİKALIK TELAFİ KARTLARI -->
+    <section class="space-y-6 reveal-section">
+      <div class="text-center space-y-2.5">
+        <p class="text-xs uppercase tracking-[0.22em] text-champagne/85">6 Dakikalık Telafi Kartları</p>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-warmwhite">
+          Kaçırdığım Her Dakika İçin Bir Söz
+        </h2>
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-champagne/25 text-xs sm:text-sm text-rosepink">
+          <span id="progressCounter">0/6 Telafi Edildi</span>
+          <span id="progressSparkle" class="hidden">🌹✨</span>
+        </div>
+      </div>
+
+      <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5"></div>
+
+      <div id="allUnlockedBanner" class="hidden glass-card rounded-2xl p-4 sm:p-5 text-center border border-champagne/55">
+        <p class="font-hand text-2xl sm:text-3xl text-champagne">
+          6 dakikanın hepsi telafi edildi — artık tüm 2027 bizim 🤍🌹
+        </p>
+      </div>
+    </section>
+
+    <!-- 5. AÇILAN MÜHÜRLÜ ZARF (YILBAŞI MEKTUBU) -->
+    <section class="space-y-6 reveal-section">
+      <div class="text-center space-y-2">
+        <p class="text-xs uppercase tracking-[0.22em] text-champagne/85">Mühürlü Yılbaşı Zarfı</p>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-warmwhite">
+          Sana Kısa Bir Mektubum Var
+        </h2>
+      </div>
+
+      <div id="envelopeWrapper" class="envelope-wrapper" role="button" tabindex="0" aria-expanded="false" aria-label="Zarfı açmak için dokun">
+        <div class="envelope-body">
+          <div class="envelope-flap"></div>
+
+          <div class="wax-seal" aria-hidden="true">
+            <span class="text-xl leading-none drop-shadow">🤍</span>
+          </div>
+
+          <div class="envelope-closed-hint text-center pt-10 pb-8 px-6">
+            <p class="text-sm text-champagne font-medium tracking-wide">Balmumu mührü açmak için dokun</p>
+            <p class="text-xs text-warmwhite/55 mt-1">Doruk'tan Deniz'e · 1 Ocak 2027</p>
+          </div>
+
+          <div class="letter-content">
+            <div class="parchment-paper rounded-2xl p-5 sm:p-6 text-left space-y-3.5">
+              <p class="font-hand text-3xl font-bold text-[#7c1d32]">Canım Deniz,</p>
+              <p class="font-hand text-2xl leading-relaxed text-[#2d2133]">
+                2027'ye tam saniyesinde seninle girmek isterken 6 dakika geç kaldığım için gerçekten özür dilerim. Bazen saatleri şaşırabiliyorum ama kalbimde senin yerin bir an bile şaşmıyor.
+              </p>
+              <p class="font-hand text-2xl leading-relaxed text-[#2d2133]">
+                Yeni yıl bize daha çok huzur, anlayış, birlikte güleceğimiz oyunlar ve o güzel gözlerinin hep parladığı günler getirsin. Ne kadar uzakta olursak olalım, özellikle en sessiz gecelerde bile hep bir nefes uzağındayım. İyi ki varsın Olabolim, mutlu yıllar.
+              </p>
+              <div class="flex items-center justify-between pt-3 border-t border-[#b88334]/35">
+                <span class="text-xs text-[#6b5e4c] font-sans">1 Ocak 2027 · Ankara → Bakü</span>
+                <span class="font-hand text-2xl font-bold text-[#7c1d32]">— Doruk 🤍</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 2027 DİLEK FENERİ -->
+    <section class="reveal-section">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-5">
+        <div class="space-y-2">
+          <p class="text-xs uppercase tracking-[0.22em] text-champagne/85">Gökyüzüne Bırak</p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-warmwhite">
+            2027 Dilek Feneri 🏮
+          </h2>
+          <p class="text-xs sm:text-sm text-warmwhite/70 font-light max-w-md mx-auto">
+            Yeni yıl için içinden geçen bir dileği yaz, fenerin yıldızların arasına yükselsin.
+          </p>
+        </div>
+
+        <form id="wishForm" class="max-w-md mx-auto space-y-3.5">
+          <input
+            id="wishInput"
+            type="text"
+            maxlength="90"
+            placeholder="2027 için bir dilek tut, Deniz..."
+            class="w-full px-4 py-3.5 rounded-2xl bg-midnight/75 border border-champagne/30 text-sm sm:text-base text-warmwhite placeholder-warmwhite/45 focus:outline-none focus:border-champagne focus:ring-2 focus:ring-champagne/25 transition"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn-gold w-full py-3.5 px-6 rounded-2xl font-semibold text-sm sm:text-base tracking-wide cursor-pointer">
+            Gökyüzüne Bırak 🏮
+          </button>
+        </form>
+
+        <p id="wishConfirmation" class="text-sm text-champagne min-h-[1.25rem] opacity-0 transition-opacity duration-500">
+          Dileğin 2027 gökyüzüne bırakıldı 🤍
+        </p>
+
+        <!-- Released Wishes List -->
+        <div id="wishesListWrap" class="hidden pt-3 border-t border-white/10 max-w-md mx-auto text-left space-y-2.5">
+          <p class="text-xs uppercase tracking-[0.18em] text-champagne/80 text-center">Gökyüzüne Bırakılan Dileklerimiz</p>
+          <ul id="wishesList" class="space-y-2"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="text-center space-y-4 pt-2 pb-10 reveal-section">
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button id="footerRoseBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-rosecrimson/20 hover:bg-rosecrimson/30 border border-rosepink/40 text-xs sm:text-sm text-rosepink transition cursor-pointer">
+          <span>🌹 Gül Yağdır</span>
+        </button>
+        <button id="fireworkBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-champagne/35 text-xs sm:text-sm text-champagne transition cursor-pointer">
+          <span>🎆 Havai Fişek Patlat</span>
+        </button>
+        <button id="replayBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs sm:text-sm text-warmwhite/80 hover:text-champagne transition cursor-pointer">
+          <span>⏪</span>
+          <span>Zamanı Tekrar Geri Al</span>
+        </button>
+      </div>
+      <p class="text-xs text-warmwhite/45">
+        Ankara'dan Bakü'ye sevgiyle · 2027 🤍
+      </p>
+    </footer>
+
+  </main>
+
+  <!-- =========================================================
+       FULLSCREEN LIGHTBOX MODAL
+  ========================================================== -->
+  <div id="lightboxModal" class="fixed inset-0 z-[10005] hidden items-center justify-center bg-midnight/90 p-4 sm:p-6">
+    <div class="relative max-w-2xl w-full glass-card rounded-3xl p-4 sm:p-6 text-center space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <button id="lightboxRotateBtn" type="button" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-champagne/30 text-xs sm:text-sm text-champagne transition cursor-pointer">
+          ↻ 90° Döndür
+        </button>
+        <button id="lightboxCloseBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-warmwhite flex items-center justify-center text-lg transition cursor-pointer" aria-label="Kapat">
+          ✕
+        </button>
+      </div>
+      <div class="relative w-full max-h-[68vh] overflow-hidden rounded-2xl bg-midnight/80 flex items-center justify-center p-2">
+        <img id="lightboxImg" src="" alt="Büyük fotoğraf görünümü" class="max-h-[62vh] max-w-full object-contain rounded-xl transition-transform duration-300" />
+      </div>
+      <p id="lightboxCaption" class="font-hand text-3xl text-champagne"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         0. SMART LOCAL IMAGE FALLBACK LOADER (resimler/r1..r5)
+      ========================================================== */
+      function attachSmartFallback(imgEl, baseName, placeholderEl) {
+        if (!imgEl || !baseName) return;
+
+        // Primary src is already resimler/{baseName}.jpg; try these fallbacks in order:
+        const fallbacks = [
+          `resimler/${baseName}.jpeg`,
+          `resimler/${baseName}.png`,
+          `resimler/${baseName}.webp`,
+          `./${baseName}.jpg`,
+          `./${baseName}.jpeg`,
+          `./${baseName}.png`
+        ];
+
+        let attempt = 0;
+
+        imgEl.onload = function () {
+          imgEl.style.opacity = '1';
+          if (placeholderEl) placeholderEl.classList.remove('active');
+        };
+
+        imgEl.onerror = function () {
+          // If user uploaded a custom data URL, don't override with fallbacks
+          if (imgEl.src && imgEl.src.startsWith('data:')) return;
+
+          if (attempt < fallbacks.length) {
+            const nextSrc = fallbacks[attempt];
+            attempt++;
+            imgEl.src = nextSrc;
+          } else {
+            imgEl.onerror = null;
+            imgEl.style.opacity = '0';
+            if (placeholderEl) placeholderEl.classList.add('active');
+          }
+        };
+      }
+
+      /* =========================================================
+         1. PURE WEB AUDIO API ENGINE (MUSIC BOX + CUSTOM SFX)
+      ========================================================== */
+      const AudioEngine = (() => {
+        let ctx = null;
+        let masterGain = null;
+        let delayNode = null;
+        let delayFeedback = null;
+        let isMuted = false;
+        let isMusicPlaying = false;
+        let musicTimer = null;
+        let stepIndex = 0;
+
+        // Gentle romantic music-box melody in D Major / B Minor
+        const melody = [
+          293.66, 369.99, 440.00, 587.33, 554.37, 440.00, 369.99, 440.00,
+          246.94, 369.99, 493.88, 587.33, 493.88, 369.99, 293.66, 369.99,
+          196.00, 293.66, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66,
+          220.00, 329.63, 440.00, 554.37, 493.88, 440.00, 369.99, 329.63
+        ];
+
+        function init() {
+          if (ctx) {
+            if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+            return;
+          }
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          ctx = new AudioCtx();
+
+          masterGain = ctx.createGain();
+          masterGain.gain.value = isMuted ? 0 : 0.72;
+          masterGain.connect(ctx.destination);
+
+          delayNode = ctx.createDelay(1.0);
+          delayNode.delayTime.value = 0.36;
+          delayFeedback = ctx.createGain();
+          delayFeedback.gain.value = 0.28;
+          delayNode.connect(delayFeedback);
+          delayFeedback.connect(delayNode);
+          delayNode.connect(masterGain);
+        }
+
+        function playTone(freq, duration, volume = 0.08, type = 'sine', useEcho = true, delayOffset = 0) {
+          if (!ctx || isMuted) return;
+          const now = ctx.currentTime + delayOffset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(masterGain);
+          if (useEcho && delayNode) gain.connect(delayNode);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.05);
+        }
+
+        function startMusic() {
+          init();
+          if (!ctx || isMusicPlaying) return;
+          isMusicPlaying = true;
+          updateSoundUI();
+
+          function scheduleNext() {
+            if (!isMusicPlaying) return;
+            if (!isMuted && ctx && ctx.state === 'running') {
+              const freq = melody[stepIndex % melody.length];
+              playTone(freq, 1.35, 0.042, 'sine', true);
+              if (stepIndex % 4 === 0) {
+                playTone(freq * 0.5, 1.8, 0.022, 'triangle', false);
+              }
+              stepIndex++;
+            }
+            musicTimer = setTimeout(scheduleNext, 560);
+          }
+          scheduleNext();
+        }
+
+        function toggleMute() {
+          init();
+          if (!isMusicPlaying) {
+            isMuted = false;
+            if (masterGain) masterGain.gain.setTargetAtTime(0.72, ctx.currentTime, 0.05);
+            startMusic();
+          } else {
+            isMuted = !isMuted;
+            if (masterGain && ctx) {
+              masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.72, ctx.currentTime, 0.08);
+            }
+          }
+          updateSoundUI();
+        }
+
+        function updateSoundUI() {
+          const eq = document.getElementById('eqBars');
+          const lbl = document.getElementById('soundLabel');
+          if (!eq) return;
+          const active = isMusicPlaying && !isMuted;
+          eq.classList.toggle('playing', active);
+          if (lbl) lbl.textContent = active ? 'Müzik Açık' : 'Ses Kapalı';
+        }
+
+        function playRewindTick() {
+          init();
+          if (!ctx || isMuted) return;
+          playTone(760 + Math.random() * 240, 0.055, 0.032, 'triangle', false);
+        }
+
+        function playCountdownBell() {
+          init();
+          if (!ctx || isMuted) return;
+          playTone(587.33, 0.75, 0.075, 'sine', true);
+          playTone(293.66, 0.55, 0.05, 'triangle', false);
+        }
+
+        function playMidnightChime() {
+          init();
+          if (!ctx || isMuted) return;
+          [587.33, 739.99, 880.00, 1174.66].forEach((n, i) => playTone(n, 2.2, 0.075, 'sine', true, i * 0.12));
+        }
+
+        function playFireworkPop() {
+          init();
+          if (!ctx || isMuted) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 0.24);
+          g.gain.setValueAtTime(0.11, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 0.3);
+
+          const bufferSize = ctx.sampleRate * 0.28;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.32));
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1800 + Math.random() * 900;
+          const ng = ctx.createGain();
+          ng.gain.value = 0.07;
+          noise.connect(filter);
+          filter.connect(ng);
+          ng.connect(masterGain);
+          noise.start(now + 0.03);
+        }
+
+        function playCardChime() {
+          init();
+          if (!ctx || isMuted) return;
+          playTone(659.25, 0.55, 0.06, 'sine', true, 0);
+          playTone(880.00, 0.75, 0.055, 'sine', true, 0.07);
+        }
+
+        function playCelebrationChord() {
+          init();
+          if (!ctx || isMuted) return;
+          [587.33, 739.99, 880.00, 1174.66, 1479.98].forEach((f, i) => {
+            playTone(f, 1.8, 0.065, 'sine', true, i * 0.09);
+          });
+        }
+
+        function playEnvelopeOpen() {
+          init();
+          if (!ctx || isMuted) return;
+          const now = ctx.currentTime;
+          const bufferSize = ctx.sampleRate * 0.22;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.value = 1400;
+          const g = ctx.createGain();
+          g.gain.value = 0.04;
+          noise.connect(filter);
+          filter.connect(g);
+          g.connect(masterGain);
+          noise.start(now);
+
+          [369.99, 440.00, 587.33, 739.99].forEach((f, i) => {
+            playTone(f, 1.6, 0.055, 'sine', true, 0.08 + i * 0.07);
+          });
+        }
+
+        function playLanternMagic() {
+          init();
+          if (!ctx || isMuted) return;
+          [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => {
+            playTone(f, 1.2, 0.05, 'sine', true, i * 0.08);
+          });
+        }
+
+        function playWindChime() {
+          init();
+          if (!ctx || isMuted) return;
+          [880.00, 1174.66, 1318.51, 1479.98, 1760.00].forEach((f, i) => {
+            playTone(f, 1.1, 0.038, 'sine', true, i * 0.065);
+          });
+        }
+
+        return {
+          init,
+          startMusic,
+          toggleMute,
+          playRewindTick,
+          playCountdownBell,
+          playMidnightChime,
+          playFireworkPop,
+          playCardChime,
+          playCelebrationChord,
+          playEnvelopeOpen,
+          playLanternMagic,
+          playWindChime
+        };
+      })();
+
+      /* =========================================================
+         2. SKY CANVAS: STARS, SNOW, 3D ROSE PETALS & FIREWORKS
+      ========================================================== */
+      const skyCanvas = document.getElementById('skyCanvas');
+      const skyCtx = skyCanvas.getContext('2d');
+      const trailCanvas = document.getElementById('trailCanvas');
+      const trailCtx = trailCanvas.getContext('2d');
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const stars = [];
+      const snowflakes = [];
+      const roses = [];
+      const fireworks = [];
+      const trailParticles = [];
+
+      const fireworkPalette = ['#f5d08a', '#fffbeb', '#fb7185', '#e11d48', '#fde68a'];
+      const petalColors = ['#e11d48', '#be123c', '#9f1239', '#fb7185', '#881337'];
+
+      function resizeCanvases() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        [skyCanvas, trailCanvas].forEach((c) => {
+          c.width = Math.floor(width * dpr);
+          c.height = Math.floor(height * dpr);
+        });
+        skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        trailCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        initStars();
+        initSnow();
+        if (roses.length === 0) initAmbientRoses();
+      }
+
+      function initStars() {
+        stars.length = 0;
+        const count = Math.min(Math.floor((width * height) / 6800), 150);
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.45 + 0.35,
+            baseAlpha: Math.random() * 0.55 + 0.25,
+            speed: Math.random() * 0.018 + 0.006,
+            phase: Math.random() * Math.PI * 2,
+            color: Math.random() > 0.78 ? '#f5d08a' : (Math.random() > 0.85 ? '#fb7185' : '#f8fafc')
+          });
+        }
+      }
+
+      function initSnow() {
+        snowflakes.length = 0;
+        const count = Math.min(Math.floor(width / 28), 42);
+        for (let i = 0; i < count; i++) {
+          snowflakes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.9 + 0.7,
+            vy: Math.random() * 0.5 + 0.22,
+            vx: (Math.random() - 0.5) * 0.28,
+            alpha: Math.random() * 0.42 + 0.16
+          });
+        }
+      }
+
+      function createRoseItem(fromTop = false, isBurst = false) {
+        return {
+          x: Math.random() * width,
+          y: fromTop ? -25 - Math.random() * (isBurst ? 260 : 80) : Math.random() * height,
+          size: Math.random() * 7 + 6.5,
+          vy: (Math.random() * 0.95 + 0.55) * (isBurst ? 1.35 : 1),
+          vx: (Math.random() - 0.5) * 0.75,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.035,
+          flip: Math.random() * Math.PI * 2,
+          flipSpeed: Math.random() * 0.045 + 0.02,
+          swayPhase: Math.random() * Math.PI * 2,
+          color: petalColors[Math.floor(Math.random() * petalColors.length)],
+          isFullRose: Math.random() < 0.22,
+          isBurst,
+          alpha: Math.random() * 0.35 + 0.6
+        };
+      }
+
+      function initAmbientRoses() {
+        const count = Math.min(Math.floor(width / 42), 26);
+        for (let i = 0; i < count; i++) {
+          roses.push(createRoseItem(false, false));
+        }
+      }
+
+      function triggerRoseShower(count = 42, withSound = true) {
+        if (withSound) AudioEngine.playWindChime();
+        for (let i = 0; i < count; i++) {
+          roses.push(createRoseItem(true, true));
+        }
+      }
+
+      function drawRoseItem(c, r) {
+        c.save();
+        c.translate(r.x, r.y);
+        c.rotate(r.rot);
+        const scaleY = 0.38 + Math.abs(Math.cos(r.flip)) * 0.62;
+        c.scale(1, scaleY);
+        c.globalAlpha = r.alpha;
+
+        if (r.isFullRose) {
+          c.fillStyle = r.color;
+          for (let p = 0; p < 5; p++) {
+            c.save();
+            c.rotate((p * Math.PI * 2) / 5);
+            c.beginPath();
+            c.ellipse(0, -r.size * 0.38, r.size * 0.42, r.size * 0.56, 0, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+          }
+          c.fillStyle = '#4c0519';
+          c.beginPath();
+          c.arc(0, 0, r.size * 0.24, 0, Math.PI * 2);
+          c.fill();
+        } else {
+          const s = r.size;
+          c.fillStyle = r.color;
+          c.beginPath();
+          c.moveTo(0, s * 0.6);
+          c.bezierCurveTo(-s * 0.9, s * 0.1, -s * 0.85, -s * 0.8, 0, -s * 0.45);
+          c.bezierCurveTo(s * 0.85, -s * 0.8, s * 0.9, s * 0.1, 0, s * 0.6);
+          c.fill();
+        }
+        c.restore();
+      }
+
+      function createFirework(x, y, intensity = 1, withSound = true) {
+        if (withSound) AudioEngine.playFireworkPop();
+        const count = Math.floor((34 + Math.random() * 20) * intensity);
+        const primary = fireworkPalette[Math.floor(Math.random() * fireworkPalette.length)];
+        const secondary = fireworkPalette[Math.floor(Math.random() * fireworkPalette.length)];
+
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+          const speed = (Math.random() * 3.5 + 1.2) * (intensity > 1 ? 1.15 : 1);
+          fireworks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: Math.random() * 0.014 + 0.01,
+            radius: Math.random() * 2.1 + 1,
+            color: Math.random() > 0.35 ? primary : secondary,
+            gravity: 0.032
+          });
+        }
+      }
+
+      function launchCelebrationFireworks() {
+        const bursts = [
+          { x: width * 0.22, y: height * 0.25, delay: 0 },
+          { x: width * 0.78, y: height * 0.23, delay: 200 },
+          { x: width * 0.50, y: height * 0.18, delay: 420 },
+          { x: width * 0.32, y: height * 0.36, delay: 680 },
+          { x: width * 0.68, y: height * 0.34, delay: 920 }
+        ];
+        bursts.forEach((b) => {
+          setTimeout(() => createFirework(b.x, b.y, 1.3, true), b.delay);
+        });
+      }
+
+      /* Magic Touch / Mouse Trail */
+      function spawnTrail(x, y, count = 2) {
+        for (let i = 0; i < count; i++) {
+          trailParticles.push({
+            x: x + (Math.random() - 0.5) * 8,
+            y: y + (Math.random() - 0.5) * 8,
+            vx: (Math.random() - 0.5) * 1.1,
+            vy: (Math.random() - 0.5) * 1.1 - 0.35,
+            size: Math.random() * 2.4 + 1.2,
+            alpha: 0.9,
+            decay: 0.025 + Math.random() * 0.015,
+            color: Math.random() > 0.35 ? '#f5d08a' : '#fb7185',
+            isHeart: Math.random() < 0.22
+          });
+        }
+        if (trailParticles.length > 90) {
+          trailParticles.splice(0, trailParticles.length - 90);
+        }
+      }
+
+      let lastTrailTime = 0;
+      window.addEventListener('pointermove', (e) => {
+        const now = performance.now();
+        if (now - lastTrailTime > 28) {
+          lastTrailTime = now;
+          spawnTrail(e.clientX, e.clientY, 2);
+        }
+      }, { passive: true });
+
+      window.addEventListener('pointerdown', (e) => {
+        spawnTrail(e.clientX, e.clientY, 6);
+      }, { passive: true });
+
+      function animateLoop() {
+        const grad = skyCtx.createLinearGradient(0, 0, 0, height);
+        grad.addColorStop(0, '#070b1a');
+        grad.addColorStop(0.5, '#0e1026');
+        grad.addColorStop(1, '#15122b');
+        skyCtx.fillStyle = grad;
+        skyCtx.fillRect(0, 0, width, height);
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.phase += s.speed;
+          const alpha = s.baseAlpha + Math.sin(s.phase) * 0.25;
+          skyCtx.fillStyle = s.color;
+          skyCtx.globalAlpha = Math.max(0.1, Math.min(1, alpha));
+          skyCtx.beginPath();
+          skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          skyCtx.fill();
+        }
+        skyCtx.globalAlpha = 1;
+
+        for (let i = 0; i < snowflakes.length; i++) {
+          const f = snowflakes[i];
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.y * 0.012) * 0.16;
+          if (f.y > height + 8) { f.y = -8; f.x = Math.random() * width; }
+          if (f.x > width + 8) f.x = -8;
+          if (f.x < -8) f.x = width + 8;
+
+          skyCtx.fillStyle = '#f8fafc';
+          skyCtx.globalAlpha = f.alpha;
+          skyCtx.beginPath();
+          skyCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          skyCtx.fill();
+        }
+        skyCtx.globalAlpha = 1;
+
+        for (let i = roses.length - 1; i >= 0; i--) {
+          const r = roses[i];
+          r.swayPhase += 0.02;
+          r.y += r.vy;
+          r.x += r.vx + Math.sin(r.swayPhase) * 0.55;
+          r.rot += r.rotSpeed;
+          r.flip += r.flipSpeed;
+
+          drawRoseItem(skyCtx, r);
+
+          if (r.y > height + 30) {
+            if (r.isBurst) {
+              roses.splice(i, 1);
+            } else {
+              r.y = -20;
+              r.x = Math.random() * width;
+            }
+          }
+        }
+
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          const p = fireworks[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.985;
+          p.vy *= 0.985;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            fireworks.splice(i, 1);
+            continue;
+          }
+
+          skyCtx.save();
+          skyCtx.globalAlpha = p.alpha;
+          skyCtx.fillStyle = p.color;
+          skyCtx.shadowColor = p.color;
+          skyCtx.shadowBlur = 10;
+          skyCtx.beginPath();
+          skyCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          skyCtx.fill();
+          skyCtx.restore();
+        }
+
+        trailCtx.clearRect(0, 0, width, height);
+        for (let i = trailParticles.length - 1; i >= 0; i--) {
+          const t = trailParticles[i];
+          t.x += t.vx;
+          t.y += t.vy;
+          t.alpha -= t.decay;
+          if (t.alpha <= 0) {
+            trailParticles.splice(i, 1);
+            continue;
+          }
+          trailCtx.save();
+          trailCtx.globalAlpha = t.alpha;
+          trailCtx.fillStyle = t.color;
+          trailCtx.shadowColor = t.color;
+          trailCtx.shadowBlur = 6;
+          if (t.isHeart) {
+            const s = t.size * 1.4;
+            trailCtx.translate(t.x, t.y);
+            trailCtx.beginPath();
+            trailCtx.moveTo(0, s * 0.4);
+            trailCtx.bezierCurveTo(-s, -s * 0.4, -s * 0.5, -s * 1.1, 0, -s * 0.35);
+            trailCtx.bezierCurveTo(s * 0.5, -s * 1.1, s, -s * 0.4, 0, s * 0.4);
+            trailCtx.fill();
+          } else {
+            trailCtx.beginPath();
+            trailCtx.arc(t.x, t.y, t.size, 0, Math.PI * 2);
+            trailCtx.fill();
+          }
+          trailCtx.restore();
+        }
+
+        requestAnimationFrame(animateLoop);
+      }
+
+      window.addEventListener('resize', resizeCanvases);
+      resizeCanvases();
+      animateLoop();
+
+      /* =========================================================
+         3. INTRO REWIND SEQUENCE ("Zamanı 6 Dakika Geri Al")
+      ========================================================== */
+      const introScene = document.getElementById('introScene');
+      const mainContent = document.getElementById('mainContent');
+      const floatingControls = document.getElementById('floatingControls');
+      const clockRingSpinner = document.getElementById('clockRingSpinner');
+      const clockDate = document.getElementById('clockDate');
+      const clockDisplay = document.getElementById('clockDisplay');
+      const clockStatus = document.getElementById('clockStatus');
+      const introMessage = document.getElementById('introMessage');
+      const rewindBtn = document.getElementById('rewindBtn');
+      const rewindBtnText = document.getElementById('rewindBtnText');
+      const skipIntroBtn = document.getElementById('skipIntroBtn');
+      const replayBtn = document.getElementById('replayBtn');
+
+      let isAnimatingIntro = false;
+      let activeTimers = [];
+
+      function clearIntroTimers() {
+        activeTimers.forEach((id) => clearTimeout(id));
+        activeTimers = [];
+      }
+
+      function formatClock(totalSecFromMidnight) {
+        if (totalSecFromMidnight >= 0) {
+          const mins = Math.floor(totalSecFromMidnight / 60);
+          const secs = totalSecFromMidnight % 60;
+          return {
+            date: '1 Ocak 2027',
+            time: `00:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+          };
+        } else {
+          const secInDay = 86400 + totalSecFromMidnight;
+          const hrs = Math.floor(secInDay / 3600);
+          const mins = Math.floor((secInDay % 3600) / 60);
+          const secs = secInDay % 60;
+          return {
+            date: '31 Aralık 2026',
+            time: `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+          };
+        }
+      }
+
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      function observeSections() {
+        document.querySelectorAll('.reveal-section').forEach((el) => {
+          revealObserver.observe(el);
+        });
+      }
+
+      function revealMainPage() {
+        clearIntroTimers();
+        isAnimatingIntro = false;
+
+        introScene.classList.add('fade-out');
+        mainContent.classList.remove('hidden');
+        floatingControls.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+
+        requestAnimationFrame(() => {
+          mainContent.classList.remove('opacity-0');
+          observeSections();
+        });
+
+        setTimeout(() => {
+          introScene.style.display = 'none';
+        }, 950);
+      }
+
+      function startRewindSequence() {
+        if (isAnimatingIntro) return;
+        isAnimatingIntro = true;
+
+        AudioEngine.startMusic();
+
+        rewindBtn.disabled = true;
+        rewindBtnText.textContent = 'Zaman Geri Sarılıyor...';
+        clockStatus.textContent = 'Geri sarılıyor ⏪';
+        clockDisplay.classList.add('clock-rewinding');
+        clockDisplay.classList.remove('clock-celebrate');
+        clockRingSpinner.classList.add('fast-reverse');
+
+        const startSec = 360; // 00:06:00
+        const targetSec = -5; // 23:59:55
+        const duration = 2400;
+        const startTime = performance.now();
+        let lastTickTime = 0;
+
+        function stepRewind(now) {
+          if (!isAnimatingIntro) return;
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = progress < 0.5
+            ? 4 * progress * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+          const currentSec = Math.round(startSec + (targetSec - startSec) * eased);
+          const formatted = formatClock(currentSec);
+          clockDate.textContent = formatted.date;
+          clockDisplay.textContent = formatted.time;
+
+          if (now - lastTickTime > 120) {
+            lastTickTime = now;
+            AudioEngine.playRewindTick();
+          }
+
+          if (progress < 1) {
+            requestAnimationFrame(stepRewind);
+          } else {
+            clockDisplay.classList.remove('clock-rewinding');
+            clockRingSpinner.classList.remove('fast-reverse');
+            clockStatus.textContent = 'Tam zamanında, birlikte...';
+            introMessage.textContent = 'Geri sayım başlıyor, gözlerini kapatma 🤍';
+
+            const t0 = setTimeout(() => {
+              let countSec = -5;
+
+              function tickForward() {
+                if (!isAnimatingIntro) return;
+                countSec += 1;
+                const f = formatClock(countSec);
+                clockDate.textContent = f.date;
+                clockDisplay.textContent = f.time;
+
+                if (countSec < 0) {
+                  clockStatus.textContent = `Son ${Math.abs(countSec)} saniye...`;
+                  AudioEngine.playCountdownBell();
+                  activeTimers.push(setTimeout(tickForward, 1000));
+                } else {
+                  clockDisplay.classList.add('clock-celebrate');
+                  clockStatus.textContent = '✨ 00:00:00 ✨';
+                  introMessage.innerHTML = '<span class="font-hand text-3xl text-champagne font-bold">Hoş Geldin 2027, Deniz 🤍</span>';
+                  rewindBtnText.textContent = 'Mutlu Yıllar 🤍';
+                  AudioEngine.playMidnightChime();
+                  launchCelebrationFireworks();
+                  triggerRoseShower(48, false);
+
+                  activeTimers.push(setTimeout(revealMainPage, 1750));
+                }
+              }
+
+              AudioEngine.playCountdownBell();
+              activeTimers.push(setTimeout(tickForward, 950));
+            }, 850);
+
+            activeTimers.push(t0);
+          }
+        }
+
+        requestAnimationFrame(stepRewind);
+      }
+
+      rewindBtn.addEventListener('click', startRewindSequence);
+
+      skipIntroBtn.addEventListener('click', () => {
+        AudioEngine.startMusic();
+        launchCelebrationFireworks();
+        triggerRoseShower(30, false);
+        revealMainPage();
+      });
+
+      replayBtn.addEventListener('click', () => {
+        clearIntroTimers();
+        isAnimatingIntro = false;
+        clockDate.textContent = '1 Ocak 2027';
+        clockDisplay.textContent = '00:06:00';
+        clockDisplay.classList.remove('clock-celebrate', 'clock-rewinding');
+        clockRingSpinner.classList.remove('fast-reverse');
+        clockStatus.textContent = '6 dakika geç kaldım...';
+        introMessage.textContent = "2027'ye seninle girmek için 6 dakika geç kaldım... Ama zamanı senin için geri sarabilirim 🤍";
+        rewindBtn.disabled = false;
+        rewindBtnText.textContent = 'Zamanı 6 Dakika Geri Al ✨';
+
+        introScene.style.display = 'flex';
+        requestAnimationFrame(() => {
+          introScene.classList.remove('fade-out');
+        });
+      });
+
+      // Floating & Footer Controls
+      document.getElementById('soundToggleBtn').addEventListener('click', () => AudioEngine.toggleMute());
+      document.getElementById('roseRainBtn').addEventListener('click', () => triggerRoseShower(45, true));
+      document.getElementById('footerRoseBtn').addEventListener('click', () => triggerRoseShower(45, true));
+      document.getElementById('topFireworkBtn').addEventListener('click', launchCelebrationFireworks);
+      document.getElementById('fireworkBtn').addEventListener('click', launchCelebrationFireworks);
+
+      /* =========================================================
+         4. HERO IMAGE & POLAROID GALLERY (resimler/r1.jpg .. r5.jpg)
+      ========================================================== */
+      const STORAGE_KEY_PHOTOS = 'deniz_2027_polaroids_v4';
+      const STORAGE_KEY_HERO = 'deniz_2027_hero_v4';
+
+      const defaultPhotos = [
+        {
+          id: 'p1',
+          baseName: 'r2',
+          src: 'resimler/r2.jpg',
+          caption: 'Yılbaşı ışıkları ve sen 🤍',
+          rotation: 90,
+          tilt: -2.0
+        },
+        {
+          id: 'p2',
+          baseName: 'r3',
+          src: 'resimler/r3.jpg',
+          caption: 'Gözlerindeki o güzel ışık ✨',
+          rotation: 0,
+          tilt: 1.9
+        },
+        {
+          id: 'p3',
+          baseName: 'r4',
+          src: 'resimler/r4.jpg',
+          caption: 'Hep yanında, her saniye 🤍',
+          rotation: 0,
+          tilt: -1.6
+        },
+        {
+          id: 'p4',
+          baseName: 'r5',
+          src: 'resimler/r5.jpg',
+          caption: "Ankara'dan Bakü'ye sevgimle",
+          rotation: 0,
+          tilt: 2.0
+        }
+      ];
+
+      function loadPhotos() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY_PHOTOS);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {}
+        return defaultPhotos.map((p) => ({ ...p }));
+      }
+
+      function savePhotos() {
+        try { localStorage.setItem(STORAGE_KEY_PHOTOS, JSON.stringify(photos)); } catch (e) {}
+      }
+
+      let photos = loadPhotos();
+      const polaroidGrid = document.getElementById('polaroidGrid');
+      const polaroidFileInput = document.getElementById('polaroidFileInput');
+      const heroIllustration = document.getElementById('heroIllustration');
+      const heroPlaceholder = document.getElementById('heroPlaceholder');
+      const heroPlaceholderUploadBtn = document.getElementById('heroPlaceholderUploadBtn');
+      const heroReplaceInput = document.getElementById('heroReplaceInput');
+
+      // Attach smart fallback to Hero image (resimler/r1.jpg)
+      attachSmartFallback(heroIllustration, 'r1', heroPlaceholder);
+
+      try {
+        const savedHero = localStorage.getItem(STORAGE_KEY_HERO);
+        if (savedHero && heroIllustration) {
+          heroIllustration.src = savedHero;
+          heroPlaceholder.classList.remove('active');
+        }
+      } catch (e) {}
+
+      heroPlaceholderUploadBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        heroReplaceInput.click();
+      });
+
+      let pendingFileAction = null;
+
+      // Lightbox
+      const lightboxModal = document.getElementById('lightboxModal');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const lightboxRotateBtn = document.getElementById('lightboxRotateBtn');
+      const lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
+      let activeLightboxIndex = null;
+      let activeLightboxRotation = 0;
+
+      function openLightbox(src, caption, rotation = 0, photoIndex = null) {
+        activeLightboxIndex = photoIndex;
+        activeLightboxRotation = rotation;
+        lightboxImg.src = src;
+        lightboxImg.style.transform = `rotate(${activeLightboxRotation}deg)`;
+        lightboxCaption.textContent = caption;
+        lightboxModal.classList.remove('hidden');
+        lightboxModal.classList.add('flex');
+      }
+
+      function closeLightbox() {
+        lightboxModal.classList.add('hidden');
+        lightboxModal.classList.remove('flex');
+        activeLightboxIndex = null;
+      }
+
+      lightboxCloseBtn.addEventListener('click', closeLightbox);
+      lightboxModal.addEventListener('click', (e) => { if (e.target === lightboxModal) closeLightbox(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !lightboxModal.classList.contains('hidden')) closeLightbox();
+      });
+
+      lightboxRotateBtn.addEventListener('click', () => {
+        activeLightboxRotation = (activeLightboxRotation + 90) % 360;
+        lightboxImg.style.transform = `rotate(${activeLightboxRotation}deg)`;
+        if (activeLightboxIndex !== null && photos[activeLightboxIndex]) {
+          photos[activeLightboxIndex].rotation = activeLightboxRotation;
+          savePhotos();
+          renderPolaroids();
+        }
+      });
+
+      heroIllustration.addEventListener('click', () => {
+        if (heroPlaceholder.classList.contains('active')) return;
+        openLightbox(heroIllustration.src, 'Yeni yıla yan yana, yıldızların altında...', 0, null);
+      });
+
+      heroReplaceInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          heroIllustration.src = ev.target.result;
+          heroIllustration.style.opacity = '1';
+          heroPlaceholder.classList.remove('active');
+          try { localStorage.setItem(STORAGE_KEY_HERO, ev.target.result); } catch (err) {}
+        };
+        reader.readAsDataURL(file);
+        heroReplaceInput.value = '';
+      });
+
+      function renderPolaroids() {
+        polaroidGrid.innerHTML = '';
+
+        photos.forEach((photo, index) => {
+          const card = document.createElement('div');
+          card.className = 'polaroid-card';
+          card.style.transform = `rotate(${photo.tilt || 0}deg)`;
+
+          const isSideways = Math.abs(photo.rotation % 180) === 90;
+          const imgTransform = `rotate(${photo.rotation}deg) scale(${isSideways ? 1.02 : 1})`;
+
+          card.innerHTML = `
+            <div class="polaroid-pin" aria-hidden="true"></div>
+            <div class="polaroid-img-wrap group">
+              <img
+                src="${photo.src}"
+                alt="${photo.caption}"
+                style="transform: ${imgTransform};"
+              />
+              <div class="img-placeholder-overlay">
+                <span class="text-2xl mb-1.5">🤍</span>
+                <p class="font-hand text-xl text-champagne mb-1">${photo.baseName ? `resimler/${photo.baseName}.jpg` : 'Fotoğraf'}</p>
+                <button
+                  type="button"
+                  data-action="replace"
+                  class="mt-1 px-3 py-1.5 rounded-full bg-champagne/20 hover:bg-champagne/30 border border-champagne/50 text-[11px] text-champagne font-medium transition cursor-pointer"
+                >
+                  🖼️ Fotoğrafı Yükle / Seç
+                </button>
+              </div>
+              <div class="absolute top-2 right-2 z-10 flex items-center gap-1.5 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                <button
+                  type="button"
+                  data-action="rotate"
+                  title="90° Döndür"
+                  class="w-8 h-8 rounded-full bg-midnight/85 hover:bg-midnight text-champagne text-sm flex items-center justify-center border border-champagne/45 cursor-pointer"
+                >↻</button>
+                <button
+                  type="button"
+                  data-action="replace"
+                  title="Fotoğrafı Değiştir"
+                  class="w-8 h-8 rounded-full bg-midnight/85 hover:bg-midnight text-champagne text-xs flex items-center justify-center border border-champagne/45 cursor-pointer"
+                >🖼️</button>
+              </div>
+            </div>
+            <p class="font-hand text-2xl text-center text-[#1f172a] font-semibold leading-snug pt-3 px-1">
+              ${photo.caption}
+            </p>
+          `;
+
+          const imgEl = card.querySelector('img');
+          const placeholderEl = card.querySelector('.img-placeholder-overlay');
+          if (photo.baseName && !photo.src.startsWith('data:')) {
+            attachSmartFallback(imgEl, photo.baseName, placeholderEl);
+          }
+
+          const imgWrap = card.querySelector('.polaroid-img-wrap');
+          imgWrap.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (btn) {
+              e.stopPropagation();
+              const action = btn.getAttribute('data-action');
+              if (action === 'rotate') {
+                photos[index].rotation = (photos[index].rotation + 90) % 360;
+                savePhotos();
+                renderPolaroids();
+              } else if (action === 'replace') {
+                pendingFileAction = { mode: 'replace', index };
+                polaroidFileInput.click();
+              }
+              return;
+            }
+            if (!placeholderEl.classList.contains('active')) {
+              openLightbox(imgEl.src, photo.caption, photo.rotation, index);
+            }
+          });
+
+          polaroidGrid.appendChild(card);
+        });
+
+        // "+ Yeni Anı Ekle" Card
+        const addCard = document.createElement('button');
+        addCard.type = 'button';
+        addCard.className = 'polaroid-card flex flex-col items-center justify-center min-h-[260px] border-2 border-dashed border-champagne/55 text-warmwhite cursor-pointer';
+        addCard.style.background = 'rgba(16, 15, 36, 0.58)';
+        addCard.style.transform = 'rotate(1.4deg)';
+        addCard.innerHTML = `
+          <div class="polaroid-pin" aria-hidden="true"></div>
+          <div class="w-14 h-14 rounded-full bg-champagne/15 border border-champagne/45 flex items-center justify-center text-2xl text-champagne mb-3">
+            +
+          </div>
+          <p class="font-hand text-3xl text-champagne">+ Yeni Anı Ekle</p>
+          <p class="text-xs text-warmwhite/65 mt-1 px-4 text-center">Cihazından bir fotoğraf seç</p>
+        `;
+        addCard.addEventListener('click', () => {
+          pendingFileAction = { mode: 'add' };
+          polaroidFileInput.click();
+        });
+        polaroidGrid.appendChild(addCard);
+      }
+
+      polaroidFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !pendingFileAction) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          if (pendingFileAction.mode === 'replace') {
+            photos[pendingFileAction.index].src = ev.target.result;
+            photos[pendingFileAction.index].rotation = 0;
+          } else if (pendingFileAction.mode === 'add') {
+            const tilts = [-2.0, 1.7, -1.4, 2.0];
+            photos.push({
+              id: 'p_' + Date.now(),
+              baseName: null,
+              src: ev.target.result,
+              caption: 'Yeni 2027 Anımız 🤍',
+              rotation: 0,
+              tilt: tilts[photos.length % tilts.length]
+            });
+          }
+          savePhotos();
+          renderPolaroids();
+          pendingFileAction = null;
+        };
+        reader.readAsDataURL(file);
+        polaroidFileInput.value = '';
+      });
+
+      renderPolaroids();
+
+      /* =========================================================
+         5. 6 DAKİKALIK TELAFİ KARTLARI (3D FLIP + CHIME SFX)
+      ========================================================== */
+      const promises = [
+        {
+          minute: '1. Dakika',
+          title: 'Sessiz Gecelerde Yanında',
+          text: 'Gece ne kadar sessiz ve uzun olursa olsun, gözünü açtığında bir mesaj uzağında olduğumu hep hissetmeni istiyorum.'
+        },
+        {
+          minute: '2. Dakika',
+          title: 'Mesafeyi Hafifletmek',
+          text: 'Ankara ile Bakü arasındaki yolun ağırlığını sana hiç hissettirmemek, sesimle ve ilgimle hep en yakının olmak için buradayım.'
+        },
+        {
+          minute: '3. Dakika',
+          title: 'Her Anı Birlikte Kutlamak',
+          text: 'Sadece yılbaşını değil, en sıradan günlerimizi bile senin gülüşünle özel bir anıya dönüştürmeye söz veriyorum.'
+        },
+        {
+          minute: '4. Dakika',
+          title: 'Daha Çok Oyun & Kahkaha',
+          text: 'Birlikte oynayacağımız yeni oyunlar, geç saatlere kadar saçmalayacağımız sohbetler ve bitmeyen kahkahalar bizi beklesin.'
+        },
+        {
+          minute: '5. Dakika',
+          title: 'Sabır ve İncelik',
+          text: 'Zor anlarda bile birbirimizi kırmadan, kalbini yormadan, her zaman anlayışla sarılabileceğimiz bir yıl kuralım.'
+        },
+        {
+          minute: '6. Dakika',
+          title: 'Unutulmaz Bir 2027',
+          text: '6 dakika geç kaldım ama 2027\'nin kalan her dakikasını senin için huzurlu, sıcak ve unutulmaz kılmaya hazırım.'
+        }
+      ];
+
+      const cardsGrid = document.getElementById('cardsGrid');
+      const progressCounter = document.getElementById('progressCounter');
+      const progressSparkle = document.getElementById('progressSparkle');
+      const allUnlockedBanner = document.getElementById('allUnlockedBanner');
+      const unlockedSet = new Set();
+
+      promises.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'flip-card';
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', `${item.minute} kartını çevir`);
+
+        card.innerHTML = `
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="text-base text-rosepink mb-2">🌹</span>
+              <h3 class="font-serif text-xl font-semibold text-warmwhite mb-1.5">${item.minute}</h3>
+              <p class="text-xs text-warmwhite/55">Açmak için dokun</p>
+            </div>
+            <div class="flip-card-back">
+              <span class="text-[11px] uppercase tracking-[0.18em] text-rosepink mb-1">${item.minute}</span>
+              <h3 class="font-serif text-lg font-semibold text-champagne mb-2">${item.title}</h3>
+              <p class="text-xs sm:text-[13px] leading-relaxed text-warmwhite/90 font-light">${item.text}</p>
+            </div>
+          </div>
+        `;
+
+        const toggleCard = () => {
+          card.classList.toggle('flipped');
+          AudioEngine.playCardChime();
+
+          const rect = card.getBoundingClientRect();
+          spawnTrail(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
+
+          if (!unlockedSet.has(index)) {
+            unlockedSet.add(index);
+            progressCounter.textContent = `${unlockedSet.size}/6 Telafi Edildi`;
+            if (unlockedSet.size === 6) {
+              progressSparkle.classList.remove('hidden');
+              allUnlockedBanner.classList.remove('hidden');
+              AudioEngine.playCelebrationChord();
+              launchCelebrationFireworks();
+              triggerRoseShower(50, false);
+            }
+          }
+        };
+
+        card.addEventListener('click', toggleCard);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCard();
+          }
+        });
+
+        cardsGrid.appendChild(card);
+      });
+
+      /* =========================================================
+         6. MÜHÜRLÜ YILBAŞI ZARFI
+      ========================================================== */
+      const envelopeWrapper = document.getElementById('envelopeWrapper');
+
+      function toggleEnvelope() {
+        const isOpen = envelopeWrapper.classList.toggle('open');
+        envelopeWrapper.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen) {
+          AudioEngine.playEnvelopeOpen();
+          const rect = envelopeWrapper.getBoundingClientRect();
+          createFirework(rect.left + rect.width / 2, Math.max(90, rect.top), 0.75, false);
+        }
+      }
+
+      envelopeWrapper.addEventListener('click', toggleEnvelope);
+      envelopeWrapper.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleEnvelope();
+        }
+      });
+
+      /* =========================================================
+         7. 2027 DİLEK FENERİ
+      ========================================================== */
+      const lanternLayer = document.getElementById('lanternLayer');
+      const wishForm = document.getElementById('wishForm');
+      const wishInput = document.getElementById('wishInput');
+      const wishConfirmation = document.getElementById('wishConfirmation');
+      const wishesListWrap = document.getElementById('wishesListWrap');
+      const wishesList = document.getElementById('wishesList');
+      let confirmTimeout = null;
+
+      function spawnCssLantern(text) {
+        const lantern = document.createElement('div');
+        lantern.className = 'sky-lantern';
+        const leftPct = 15 + Math.random() * 70;
+        const swayMid = `${(Math.random() - 0.5) * 70}px`;
+        const swayEnd = `${(Math.random() - 0.5) * 90}px`;
+
+        lantern.style.left = `${leftPct}%`;
+        lantern.style.setProperty('--sway-mid', swayMid);
+        lantern.style.setProperty('--sway-end', swayEnd);
+
+        const glow = document.createElement('div');
+        glow.className = 'lantern-glow';
+
+        const label = document.createElement('div');
+        label.className = 'lantern-label';
+        label.textContent = text;
+
+        lantern.appendChild(glow);
+        lantern.appendChild(label);
+        lanternLayer.appendChild(lantern);
+
+        createFirework((leftPct / 100) * width, height - 70, 0.5, false);
+
+        setTimeout(() => lantern.remove(), 11600);
+      }
+
+      wishForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const raw = wishInput.value.trim();
+        const wishText = raw || '2027 hepimize huzur ve mutluluk getirsin 🤍';
+
+        AudioEngine.playLanternMagic();
+        spawnCssLantern(wishText);
+        wishInput.value = '';
+
+        wishesListWrap.classList.remove('hidden');
+        const li = document.createElement('li');
+        li.className = 'flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/5 border border-champagne/25 text-sm text-warmwhite/90';
+        li.innerHTML = `<span aria-hidden="true">🏮</span><span class="font-hand text-2xl text-champagne"></span>`;
+        li.querySelector('span:last-child').textContent = wishText;
+        wishesList.prepend(li);
+
+        wishConfirmation.classList.remove('opacity-0');
+        clearTimeout(confirmTimeout);
+        confirmTimeout = setTimeout(() => {
+          wishConfirmation.classList.add('opacity-0');
+        }, 4000);
+      });
+    })();
+  </script>
+</body>
+</html>
